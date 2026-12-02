@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>For You — A Birthday Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  /* ===== Romantic Birthday Microsite ===== */
+  :root {
+    --wine: #7a1f2b;
+    --wine-deep: #5a1520;
+    --wine-soft: #9a3b4a;
+    --cream: #fdfbf7;
+    --cream-alt: #f5efe3;
+    --pink: #ffc8dd;
+    --pink-deep: #ff9aa2;
+    --gold: #c9a227;
+    --text: #3a2e35;
+    --text-light: #6b5b63;
+    --star-bg: #0b0e16;
+    --shadow: 0 10px 30px rgba(0,0,0,0.18);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cormorant Garamond', serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  h1,h2,h3,.script {
+    font-family: 'Great Vibes', cursive;
+  }
+
+  /* Utility */
+  .hidden { display: none !important; }
+  .section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 20px 20px 60px 20px;
+    position: relative;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    box-sizing: border-box;
+  }
+  .section.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* ---------- Loader ---------- */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: var(--star-bg);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease;
+  }
+  #loader .stars {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  #loader .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: twinkle 3s infinite ease-in-out;
+  }
+  @keyframes twinkle {
+    0%,100%{opacity:0.3;transform:scale(1)}
+    50%{opacity:1;transform:scale(1.2)}
+  }
+  #loader .loading-text {
+    font-family: 'Great Vibes', cursive;
+    color: var(--cream);
+    font-size: 2rem;
+    letter-spacing: 4px;
+    margin-top: 20px;
+    opacity: 0;
+    animation: fadeInUp 1.2s ease 0.6s forwards;
+  }
+  @keyframes fadeInUp {
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  /* ---------- Nav ---------- */
+  nav {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 14px;
+    z-index: 50;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  nav.visible { opacity: 1; }
+  nav .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #e2d5cf;
+    border: 2px solid var(--wine);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  nav .dot.active {
+    background: var(--wine);
+    box-shadow: 0 0 0 4px rgba(122,31,43,0.2);
+    transform: scale(1.2);
+  }
+
+  /* ---------- Section: Hearts Game ---------- */
+  #sec-hearts {
+    background: linear-gradient(180deg, var(--cream-alt) 0%, var(--cream) 100%);
+    justify-content: flex-start;
+    padding-top: 120px;
+  }
+  .hearts-title {
+    font-size: 4.5rem;
+    color: var(--wine);
+    text-align: center;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 4px rgba(122,31,43,0.15);
+  }
+  .hearts-sub {
+    color: var(--text-light);
+    text-align: center;
+    margin-bottom: 40px;
+    font-size: 1.15rem;
+    font-style: italic;
+  }
+  .heart-counter {
+    position: fixed;
+    top: 130px;
+    right: 30px;
+    background: var(--cream);
+    border: 3px solid var(--wine);
+    border-radius: 50px;
+    padding: 10px 22px;
+    font-family: 'Great Vibes', cursive;
+    font-size: 1.8rem;
+    color: var(--wine);
+    z-index: 40;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .heart-counter span { color: var(--pink-deep); font-weight: 700; }
+  .game-field {
+    position: relative;
+    width: 100%;
+    max-width: 700px;
+    height: 560px;
+    overflow: hidden;
+    border-radius: var(--radius);
+    border: 4px solid var(--wine);
+    background: rgba(255,255,255,0.6);
+  }
+  .heart {
+    position: absolute;
+    font-size: 2.2rem;
+    cursor: pointer;
+    user-select: none;
+    z-index: 10;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+    animation: floatHeart 6s ease-in-out infinite;
+  }
+  @keyframes floatHeart {
+    0%,100%{transform:translateY(0) rotate(0deg)}
+    33%{transform:translateY(-20px) rotate(5deg)}
+    66%{transform:translateY(-10px) rotate(-5deg)}
+  }
+  .heart:active { transform: scale(0.85) !important; }
+  .unlock-msg {
+    position: absolute;
+    inset: 0;
+    background: rgba(253,251,247,0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+    text-align: center;
+    padding: 40px;
+  }
+  .unlock-msg.show { opacity: 1; pointer-events: auto; }
+  .unlock-msg h2 { font-size: 3.5rem; color: var(--wine); margin-bottom: 12px; }
+  .unlock-msg p { font-size: 1.3rem; color: var(--text-light); font-style: italic; }
+  .unlock-msg button {
+    margin-top: 26px;
+    background: var(--wine);
+    color: var(--cream);
+    border: none;
+    border-radius: 12px;
+    padding: 14px 34px;
+    font-family: 'Great Vibes', cursive;
+    font-size: 1.6rem;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+
+  /* ---------- Section: Our Movie ---------- */
+  #sec-movie {
+    background: var(--wine-deep);
+    color: var(--cream);
+  }
+  .movie-frame {
+    width: 100%;
+    max-width: 640px;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: var(--radius);
+    border: 10px solid #222;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .movie-placeholder {
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #2a1a20, #4a1c2b);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Great Vibes', cursive;
+    color: var(--pink);
+    font-size: 2rem;
+  }
+  .movie-title {
+    font-size: 3.5rem;
+    color: var(--pink);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .movie-date {
+    color: #c9baba;
+    text-align: center;
+    font-size: 1.1rem;
+    font-style: italic;
+  }
+
+  /* ---------- Section: Our Dreams ---------- */
+  #sec-dreams {
+    background: var(--cream-alt);
+  }
+  .dreams-title {
+    font-size: 4rem;
+    color: var(--wine);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .dreams-sub {
+    color: var(--text-light);
+    text-align: center;
+    margin-bottom: 50px;
+    font-size: 1.2rem;
+    font-style: italic;
+  }
+  .dreams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 26px;
+    max-width: 900px;
+    width: 100%;
+  }
+  .dream-card {
+    background: var(--cream);
+    border: 2px solid var(--wine);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.4s, box-shadow 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .dream-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(122,31,43,0.06));
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .dream-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow);
+  }
+  .dream-card:hover::before { opacity: 1; }
+  .dream-icon { font-size: 2.6rem; margin-bottom: 14px; display: block; }
+  .dream-card h3 { font-size: 2.1rem; color: var(--wine); margin-bottom: 8px; }
+  .dream-card p { color: var(--text-light); font-size: 0.95rem; line-height: 1.5; }
+
+  /* ---------- Section: Memory Balloons ---------- */
+  #sec-balloons {
+    background: linear-gradient(180deg, var(--cream) 0%, var(--cream-alt) 100%);
+  }
+  .balloons-title {
+    font-size: 4rem;
+    color: var(--wine);
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .balloons-sub {
+    color: var(--text-light);
+    text-align: center;
+    margin-bottom: 50px;
+    font-size: 1.15rem;
+    font-style: italic;
+  }
+  .balloon-field {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    justify-content: center;
+    max-width: 900px;
+    width: 100%;
+    perspective: 1000px;
+  }
+  .balloon {
+    width: 70px; height: 90px;
+    border-radius: 50% 50% 40% 40%;
+    position: relative;
+    cursor: pointer;
+    display: flex; align-items: flex-end; justify-content: center;
+    transition: transform 0.3s;
+    animation: bob 4s ease-in-out infinite;
+  }
+  .balloon:active { transform: scale(0.88); }
+  .balloon.string::after {
+    content:''; position:absolute; bottom:-14px; left:50%;
+    width:2px; height:14px; background:#c9baba; transform:translateX(-50%);
+  }
+  @keyframes bob {
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-12px)}
+  }
+  .balloon.color-1{background:#ff9aa2}
+  .balloon.color-2{background:#ffb7c5}
+  .balloon.color-3{background:#ffd1dc}
+  .balloon.color-4{background:#e0c3fc}
+  .balloon.color-5{background:#ffd166}
+  .memory-popup {
+    position: fixed; inset: 0; background: rgba(122,31,43,0.92);
+    z-index: 60; display: none; flex-direction: column;
+    align-items: center; justify-content: center; padding: 40px;
+    border-radius: 0;
+  }
+  .memory-popup.open { display: flex; }
+  .mem-photo {
+    width: 260px; height: 260px; border-radius: 20px;
+    border: 6px solid var(--cream);
+    background: #2a1a20;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Great Vibes', cursive; color: var(--pink);
+    font-size: 1.8rem; margin-bottom: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .mem-close {
+    background: var(--cream); color: var(--wine); border: none;
+    border-radius: 50px; padding: 12px 34px; font-family: 'Great Vibes', cursive;
+    font-size: 1.4rem; cursor: pointer; margin-top: 16px;
+  }
+
+  /* ---------- Section: Polaroid Gallery ---------- */
+  #sec-polaroids {
+    background: var(--cream);
+  }
+  .gallery-title {
+    font-size: 4rem;
+    color: var(--wine);
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .gallery-sub {
+    color: var(--text-light);
+    text-align: center;
+    margin-bottom: 40px;
+    font-size: 1.15rem;
+    font-style: italic;
+  }
+  .polaroid-track {
+    display: flex;
+    gap: 30px;
+    padding: 30px 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .polaroid-track::-webkit-scrollbar { display: none; }
+  .polaroid {
+    flex: 0 0 auto;
+    width: 240px;
+    background: var(--cream);
+    border: 6px solid var(--cream);
+    border-bottom-width: 60px;
+    border-radius: 6px 6px 10px 10px;
+    box-shadow: var(--shadow);
+    scroll-snap-align: center;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 14px 14px 46px 14px;
+    user-select: none;
+    position: relative;
+    transform: rotate(var(--r, 2deg));
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .polaroid:hover { transform: scale(1.05) rotate(0deg); z-index: 5; box-shadow: 0 16px 40px rgba(0,0,0,0.25); }
+  .photo-box {
+    width: 100%; aspect-ratio: 1;
+    background: #2a1a20; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Great Vibes', cursive; color: var(--pink); font-size: 1.4rem;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  .polaroid caption {
+    font-family: 'Great Vibes', cursive; color: var(--wine); font-size: 1.15rem; text-align: center;
+  }
+
+  /* ---------- Section: Music ---------- */
+  #sec-music {
+    background: var(--wine-deep);
+    color: var(--cream);
+  }
+  .music-title {
+    font-size: 4rem;
+    color: var(--pink);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .music-player {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 30px;
+    padding: 34px 28px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .now-playing { font-family: 'Great Vibes', cursive; font-size: 1.9rem; color: var(--pink); margin-bottom: 24px; }
+  .controls { display: flex; gap: 18px; align-items: center; justify-content: center; margin-bottom: 22px; }
+  .btn-play { width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--wine); color: var(--cream); font-size: 1.5rem; cursor: pointer; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
+  .btn-play:active { transform: scale(0.92); }
+  .btn-play.paused::after { content: '▶'; }
+  .btn-play:not(.paused)::after { content: '❚❚'; }
+  .song-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .song-list li {
+    font-size: 1rem; color: #c9baba; padding: 8px 0; cursor: pointer;
+    transition: color 0.2s; border-bottom: 1px dashed rgba(255,255,255,0.08);
+  }
+  .song-list li:hover { color: var(--pink); padding-left: 8px; }
+  .song-list li.active { color: var(--pink); font-weight: 600; }
+
+  /* ---------- Section: Mystery Gifts ---------- */
+  #sec-gifts {
+    background: var(--cream-alt);
+  }
+  .gifts-title {
+    font-size: 4rem;
+    color: var(--wine);
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .gifts-sub {
+    color: var(--text-light);
+    text-align: center;
+    margin-bottom: 60px;
+    font-size: 1.15rem;
+    font-style: italic;
+  }
+  .gifts-grid {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .gift {
+    width: 150px; height: 150px;
+    background: var(--pink-deep);
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; transition: transform 0.3s, box-shadow 0.3s;
+    box-shadow: 0 8px 20px rgba(122,31,43,0.18);
+    border: 4px solid var(--cream);
+  }
+  .gift:hover { transform: scale(1.08); box-shadow: 0 14px 30px rgba(122,31,43,0.25); }
+  .gift .ribbon {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    width: 14px; height: 110px; background: var(--wine); border-radius: 7px;
+  }
+  .gift .bow {
+    position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+    width: 44px; height: 44px; background: var(--wine); border-radius: 50% 50% 0 0;
+  }
+  .gift.open { background: #ffd1dc; font-size: 0; }
+  .gift.open::after { content: '🎁'; font-size: 2.5rem; }
+  .gift-reveal {
+    position: fixed; inset: 0; background: rgba(253,251,247,0.97);
+    z-index: 70; display: none; flex-direction: column;
+    align-items: center; justify-content: center; padding: 40px;
+    text-align: center;
+  }
+  .gift-reveal.open { display: flex; }
+  .gift-content {
+    background: var(--cream); border: 3px solid var(--wine);
+    border-radius: var(--radius); padding: 40px; max-width: 420px;
+    box-shadow: var(--shadow);
+  }
+  .gift-content h3 { font-family: 'Great Vibes', cursive; font-size: 3rem; color: var(--wine); margin-bottom: 10px; }
+  .gift-content p { color: var(--text-light); font-size: 1.1rem; line-height: 1.7; }
+  .gift-close {
+    margin-top: 24px; background: var(--wine); color: var(--cream); border: none;
+    border-radius: 12px; padding: 12px 30px; font-family: 'Great Vibes', cursive;
+    font-size: 1.5rem; cursor: pointer;
+  }
+
+  /* ---------- Section: Secret ---------- */
+  #sec-secret {
+    background: var(--star-bg);
+    color: var(--cream);
+    justify-content: center;
+  }
+  .secret-card {
+    background: rgba(253,251,247,0.95);
+    color: var(--text);
+    border-radius: var(--radius);
+    padding: 60px 40px;
+    max-width: 560px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    border: 2px solid var(--wine);
+  }
+  .secret-card h1 { font-family: 'Great Vibes', cursive; font-size: 5rem; color: var(--wine); margin-bottom: 16px; }
+  .secret-card p { font-size: 1.3rem; color: var(--text-light); font-style: italic; line-height: 1.8; margin-bottom: 30px; }
+  .secret-card .back-btn {
+    background: var(--wine); color: var(--cream); border: none; border-radius: 12px;
+    padding: 14px 36px; font-family: 'Great Vibes', cursive; font-size: 1.6rem; cursor: pointer;
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    text-align: center; padding: 40px 20px; color: var(--text-light);
+    font-size: 0.9rem; font-style: italic; border-top: 1px solid #e2d5cf;
+  }
+
+  /* ---------- Password Overlay ---------- */
+  .password-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--star-bg);
+    z-index: 101;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(2px);
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.7s ease;
+  }
+  .password-box {
+    background: var(--cream);
+    padding: 40px 32px;
+    border-radius: 24px;
+    text-align: center;
+    max-width: 340px;
+    width: 90%;
+    box-shadow: var(--shadow);
+    border: 2px solid var(--wine);
+    animation: popIn 0.5s ease;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .password-box h2 {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.5rem;
+    color: var(--wine);
+    margin-bottom: 6px;
+  }
+  .password-box input {
+    width: 100%;
+    padding: 14px;
+    font-size: 1.6rem;
+    text-align: center;
+    letter-spacing: 6px;
+    border: 2px solid var(--wine);
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-family: inherit;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--cream-alt);
+  }
+  .password-box input:focus {
+    outline: none;
+    border-color: var(--pink-deep);
+    background: #fff;
+  }
+  .password-box button {
+    width: 100%;
+    background: var(--wine);
+    color: var(--cream);
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Great Vibes', cursive;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .password-box button:hover {
+    background: var(--wine-deep);
+  }
+  .pass-error {
+    color: #b00020;
+    margin-top: 14px;
+    font-size: 0.9rem;
+    display: none;
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-6px)}
+    75%{transform:translateX(6px)}
+  }
+
+  /* Decorative floating hearts */
+  .floating-hearts {
+    position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden;
+  }
+
+  @media (max-width: 600px) {
+    .hearts-title, .dreams-title, .balloons-title, .gallery-title, .music-title, .gifts-title { font-size: 3rem; }
+    .game-field { height: 420px; }
+    .heart { font-size: 1.8rem; }
+    .polaroid { width: 200px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loader">
+    <div class="stars" id="stars"></div>
+    <div class="loading-text">Someone special has arrived… Loading…</div>
+  </div>
+
+  <!-- Secret password overlay (appears in front of loader) -->
+  <div id="passwordOverlay" class="password-overlay">
+    <div class="password-box">
+      <h2>🔐 Enter Access Code</h2>
+      <p style="color:var(--text-light);margin-bottom:16px;font-size:0.95rem;">8-digit password required</p>
+      <input type="password" id="passwordInput" maxlength="8" placeholder="00000000" autocomplete="off" />
+      <button id="submitPass">Enter</button>
+      <div id="passError" class="pass-error">Incorrect code. Try again.</div>
+    </div>
+  </div>
+
+  <!-- Floating hearts background -->
+  <div class="floating-hearts" id="floatingHearts"></div>
+
+  <!-- Nav -->
+  <nav id="nav">
+    <div class="dot" data-target="sec-hearts"></div>
+    <div class="dot" data-target="sec-movie"></div>
+    <div class="dot" data-target="sec-dreams"></div>
+    <div class="dot" data-target="sec-balloons"></div>
+    <div class="dot" data-target="sec-polaroids"></div>
+    <div class="dot" data-target="sec-music"></div>
+    <div class="dot" data-target="sec-gifts"></div>
+  </nav>
+
+  <!-- Section 1: Hearts Game -->
+  <section class="section" id="sec-hearts">
+    <div class="heart-counter">Hearts <span id="heartCount">0</span> / 1</div>
+    <h1 class="hearts-title">Catch the Hearts 🤍</h1>
+    <p class="hearts-sub">Collect 1 heart to unlock a secret message</p>
+    <div class="game-field" id="gameField"></div>
+    <div class="unlock-msg" id="unlockMsg">
+      <h2>Secret Unlocked! ✨</h2>
+      <p>You collected them all… just like you collected my heart.</p>
+      <button id="goSecret">See the Secret</button>
+    </div>
+  </section>
+
+  <!-- Section 2: Our Movie -->
+  <section class="section" id="sec-movie">
+    <div class="movie-frame">
+      <div class="movie-placeholder" id="moviePlaceholder">🎬 Our Movie</div>
+    </div>
+    <h2 class="movie-title">Our Movie</h2>
+    <p class="movie-date">A moment frozen in time</p>
+  </section>
+
+  <!-- Section 3: Our Dreams -->
+  <section class="section" id="sec-dreams">
+    <h2 class="dreams-title">Our Dreams</h2>
+    <p class="dreams-sub">Things we whisper about under starlight</p>
+    <div class="dreams-grid">
+      <div class="dream-card">
+        <span class="dream-icon">🌙</span>
+        <h3>Late-night drives</h3>
+        <p>Windows down, music loud, just us.</p>
+      </div>
+      <div class="dream-card">
+        <span class="dream-icon">🏖️</span>
+        <h3>A beach sunrise</h3>
+        <p>Bare feet in the sand, coffee in hand.</p>
+      </div>
+      <div class="dream-card">
+        <span class="dream-icon">🏡</span>
+        <h3>A home together</h3>
+        <p>With books, candles, and quiet mornings.</p>
+      </div>
+      <div class="dream-card">
+        <span class="dream-icon">✈️</span>
+        <h3>Wander somewhere new</h3>
+        <p>No map, no plan—just your hand in mine.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Memory Balloons -->
+  <section class="section" id="sec-balloons">
+    <h2 class="balloons-title">Memory Balloons 🎈</h2>
+    <p class="balloons-sub">Click a balloon to float back to that moment</p>
+    <div class="balloon-field" id="balloonField"></div>
+  </section>
+
+  <!-- Section 5: Polaroid Gallery -->
+  <section class="section" id="sec-polaroids">
+    <h2 class="gallery-title">Our Polaroids 📸</h2>
+    <p class="gallery-sub">Drag through our favorite frames</p>
+    <div class="polaroid-track" id="polaroidTrack">
+      <div class="polaroid" style="--r:-3deg">
+        <div class="photo-box">☁️</div>
+        <caption>First laugh</caption>
+      </div>
+      <div class="polaroid" style="--r:2deg">
+        <div class="photo-box">🌆</div>
+        <caption>City lights</caption>
+      </div>
+      <div class="polaroid" style="--r:-1deg">
+        <div class="photo-box">🍓</div>
+        <caption>Strawberry fields</caption>
+      </div>
+      <div class="polaroid" style="--r:3deg">
+        <div class="photo-box">🌧️</div>
+        <caption>Rainy window</caption>
+      </div>
+      <div class="polaroid" style="--r:-2deg">
+        <div class="photo-box">🕯️</div>
+        <caption>Candlelit night</caption>
+      </div>
+      <div class="polaroid" style="--r:1deg">
+        <div class="photo-box">🎂</div>
+        <caption>Your day</caption>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Music -->
+  <section class="section" id="sec-music">
+    <h2 class="music-title">Our Song 🎶</h2>
+    <div class="music-player">
+      <div class="now-playing" id="nowPlaying">I Wanna Be Yours — Arctic Monkeys</div>
+      <div class="controls">
+        <button class="btn-play" id="btnPlay" aria-label="Play/Pause"></button>
+      </div>
+      <ul class="song-list">
+        <li class="active" data-song="I Wanna Be Yours — Arctic Monkeys">I Wanna Be Yours — Arctic Monkeys</li>
+        <li data-song="Ninne Tholi Prema — Armaan Malik">Ninne Tholi Prema — Armaan Malik</li>
+        <li data-song="Perfect — Ed Sheeran">Perfect — Ed Sheeran</li>
+        <li data-song="La Vie En Rose — Louis Armstrong">La Vie En Rose — Louis Armstrong</li>
+        <li data-song="Akhiyaan Gulaab">Akhiyaan Gulaab</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Section 7: Mystery Gifts -->
+  <section class="section" id="sec-gifts">
+    <h2 class="gifts-title">Mystery Gifts 🎁</h2>
+    <p class="gifts-sub">Three little surprises are waiting for you</p>
+    <div class="gifts-grid" id="giftsGrid">
+      <div class="gift" data-msg="You are my favorite place to return to.">
+        <div class="ribbon"></div><div class="bow"></div>
+      </div>
+      <div class="gift" data-msg="Every moment with you feels like a gift.">
+        <div class="ribbon"></div><div class="bow"></div>
+      </div>
+      <div class="gift" data-msg="I choose you, today and every birthday after.">
+        <div class="ribbon"></div><div class="bow"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 8: Secret -->
+  <section class="section hidden" id="sec-secret">
+    <div class="secret-card">
+      <h1>You Found It. 💌</h1>
+      <p>Happy Birthday, my love. This little corner of the internet was made just for you—full of hearts, memories, and all the things I can’t say out loud.</p>
+      <button class="back-btn" id="goToMusic">Next →</button>
+    </div>
+  </section>
+
+  <!-- Memory Popup -->
+  <div class="memory-popup" id="memoryPopup">
+    <div class="mem-photo" id="memPhoto">📸</div>
+    <p id="memText" style="color:var(--cream);font-family:'Great Vibes',cursive;font-size:1.8rem;text-align:center;max-width:260px;"></p>
+    <button class="mem-close" id="memClose">Close Memory</button>
+  </div>
+
+  <!-- Gift Reveal Popup -->
+  <div class="gift-reveal" id="giftReveal">
+    <div class="gift-content">
+      <h3 id="giftTitle">A Gift for You</h3>
+      <p id="giftMsg"></p>
+    </div>
+    <button class="gift-close" id="giftClose">Close</button>
+  </div>
+
+  <footer>
+    Made with ❤️ and lots of wine-red dreams · Replace the photo placeholders with your own pictures
+  </footer>
+
+<script>
+  /* ===== Starfield Loader ===== */
+  const starsContainer = document.getElementById('stars');
+  function createStars() {
+    for (let i = 0; i < 120; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const x = Math.random() * 100;
+      const y = Math.random() * 100;
+      const w = Math.random() * 2 + 1;
+      s.style.left = x + '%';
+      s.style.top = y + '%';
+      s.style.width = w + 'px';
+      s.style.height = w + 'px';
+      s.style.animationDelay = Math.random() * 3 + 's';
+      starsContainer.appendChild(s);
+    }
+  }
+  createStars();
+
+  /* ===== Transition to content ===== */
+  const loader = document.getElementById('loader');
+  const sections = document.querySelectorAll('.section');
+  const nav = document.getElementById('nav');
+  const dots = document.querySelectorAll('nav .dot');
+
+  const passwordOverlay = document.getElementById('passwordOverlay');
+  const passwordInput = document.getElementById('passwordInput');
+  const submitPass = document.getElementById('submitPass');
+  const passError = document.getElementById('passError');
+  const loaderEl = document.getElementById('loader');
+  const CORRECT_PASS = '05032008';
+
+  // Start: password visible immediately, loader hidden
+  if (loaderEl) {
+    loaderEl.style.opacity = '0';
+    loaderEl.style.pointerEvents = 'none';
+  }
+
+  function openLoaderThenSite() {
+    // Show loader
+    if (loaderEl) {
+      loaderEl.style.opacity = '1';
+      loaderEl.style.pointerEvents = 'auto';
+    }
+    // After 1.5 seconds, hide loader and show site
+    setTimeout(() => {
+      if (loaderEl) loaderEl.style.opacity = '0';
+      setTimeout(() => {
+        const ov = document.getElementById('loader');
+        if (ov) ov.remove();
+        showSection('sec-hearts');
+        nav.classList.add('visible');
+      }, 800);
+    }, 1500);
+  }
+
+  /* ---------- Password Logic ---------- */
+  function tryPassword() {
+    if (passwordInput.value === CORRECT_PASS) {
+      passError.style.display = 'none';
+      // Fade out password overlay
+      passwordOverlay.style.opacity = '0';
+      passwordOverlay.style.pointerEvents = 'none';
+      setTimeout(() => {
+        const ov = document.getElementById('passwordOverlay');
+        if (ov) ov.remove();
+      }, 600);
+      // Then show loading screen
+      openLoaderThenSite();
+    } else {
+      passError.style.display = 'block';
+      passwordInput.value = '';
+      passwordInput.focus();
+      setTimeout(() => { passError.style.display = 'none'; }, 1800);
+    }
+  }
+
+  submitPass.addEventListener('click', tryPassword);
+
+  passwordInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') tryPassword();
+  });
+
+  function showSection(id) {
+    sections.forEach(sec => {
+      sec.classList.remove('active');
+      if (sec.id === id) sec.classList.add('active');
+      else if (sec.id !== id) sec.classList.remove('active');
+    });
+    // special handling: secret section starts hidden
+    if (id === 'sec-secret') {
+      document.getElementById('sec-secret').classList.remove('hidden');
+      document.getElementById('sec-secret').classList.add('active');
+    }
+    dots.forEach(d => {
+      d.classList.toggle('active', d.dataset.target === id);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  dots.forEach(d => {
+    d.addEventListener('click', () => showSection(d.dataset.target));
+  });
+
+  /* ===== Hearts Game ===== */
+  const gameField = document.getElementById('gameField');
+  const heartCountEl = document.getElementById('heartCount');
+  const unlockMsg = document.getElementById('unlockMsg');
+  const goSecret = document.getElementById('goSecret');
+  let heartsCollected = 0;
+  const totalHearts = 1;
+  const heartEmojis = ['🤍','🖤','💖','💗','💓','💕','💟','💝'];
+
+  function spawnHearts() {
+    gameField.innerHTML = '';
+    for (let i = 0; i < 20; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+      h.style.left = (10 + Math.random() * 80) + '%';
+      h.style.top = (10 + Math.random() * 80) + '%';
+      h.style.animationDuration = (4 + Math.random() * 6) + 's';
+      h.style.animationDelay = Math.random() * 2 + 's';
+      h.addEventListener('click', (e) => {
+        e.stopPropagation();
+        heartsCollected++;
+        heartCountEl.textContent = heartsCollected;
+        h.style.transform = 'scale(0)';
+        h.style.opacity = '0';
+        setTimeout(() => h.remove(), 300);
+        if (heartsCollected >= totalHearts) {
+          unlockMsg.classList.add('show');
+        }
+      });
+      gameField.appendChild(h);
+    }
+  }
+  spawnHearts();
+
+  goSecret.addEventListener('click', () => {
+    showSection('sec-secret');
+  });
+
+  /* ===== Memory Balloons ===== */
+  const balloonField = document.getElementById('balloonField');
+  const memories = [
+    { text: 'The day we first met under the streetlights.', emoji: '✨' },
+    { text: 'Your laugh when I told that terrible joke.', emoji: '😄' },
+    { text: 'That rainy afternoon we stayed in bed all day.', emoji: '🌧️' },
+    { text: 'Our first trip together—getting lost on purpose.', emoji: '🗺️' },
+    { text: 'The way you looked at me when I said I love you.', emoji: '💘' },
+    { text: 'Midnight conversations about everything and nothing.', emoji: '🌌' },
+  ];
+  const memoryPopup = document.getElementById('memoryPopup');
+  const memPhoto = document.getElementById('memPhoto');
+  const memText = document.getElementById('memText');
+  const memClose = document.getElementById('memClose');
+
+  for (let i = 0; i < 9; i++) {
+    const b = document.createElement('div');
+    b.className = `balloon color-${(i % 5) + 1}`;
+    b.innerHTML = '<div class="string"></div>';
+    b.addEventListener('click', () => {
+      const mem = memories[i % memories.length];
+      memPhoto.textContent = mem.emoji;
+      memText.textContent = mem.text;
+      memoryPopup.classList.add('open');
+    });
+    balloonField.appendChild(b);
+  }
+
+  memClose.addEventListener('click', () => memoryPopup.classList.remove('open'));
+  memoryPopup.addEventListener('click', (e) => {
+    if (e.target === memoryPopup) memoryPopup.classList.remove('open');
+  });
+
+  /* ===== Draggable Polaroid Gallery ===== */
+  const track = document.getElementById('polaroidTrack');
+  let isDown = false;
+  let startX;
+  let scrollLeft;
+
+  track.addEventListener('mousedown', (e) => {
+    isDown = true;
+    track.classList.add('active');
+    startX = e.pageX - track.offsetLeft;
+    scrollLeft = track.scrollLeft;
+  });
+  track.addEventListener('mouseleave', () => { isDown = false; track.classList.remove('active'); });
+  track.addEventListener('mouseup', () => { isDown = false; track.classList.remove('active'); });
+  track.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - track.offsetLeft;
+    const walk = (x - startX) * 1.5;
+    track.scrollLeft = scrollLeft - walk;
+  });
+  // Touch support
+  track.addEventListener('touchstart', (e) => {
+    isDown = true;
+    startX = e.touches[0].pageX - track.offsetLeft;
+    scrollLeft = track.scrollLeft;
+  }, { passive: false });
+  track.addEventListener('touchend', () => { isDown = false; });
+  track.addEventListener('touchmove', (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.touches[0].pageX - track.offsetLeft;
+    const walk = (x - startX) * 1.5;
+    track.scrollLeft = scrollLeft - walk;
+  }, { passive: false });
+
+  /* ===== Music Player ===== */
+  const btnPlay = document.getElementById('btnPlay');
+  const nowPlaying = document.getElementById('nowPlaying');
+  const songItems = document.querySelectorAll('.song-list li');
+  let isPlaying = false;
+  let currentSongIndex = 0;
+
+  const audio = new Audio();
+  audio.loop = true;
+
+  // Map each song index to your MP3 file in the assets folder
+  const songFiles = [
+    'assets/song1.mp3',   // I Wanna Be Yours — Arctic Monkeys
+    'assets/song2.mp3',   // Ninne Tholi Prema — Armaan Malik
+    'assets/song3.mp3',   // Perfect — Ed Sheeran
+    'assets/song4.mp3',   // La Vie En Rose — Louis Armstrong
+    'Akhiyaan Gulaab_spotdown.org.mp3', // Akhiyaan Gulaab
+  ];
+
+  function loadSong(index) {
+    audio.src = songFiles[index] || '';
+    audio.load();
+  }
+
+  // Load the first song on start
+  loadSong(0);
+
+  btnPlay.addEventListener('click', () => {
+    isPlaying = !isPlaying;
+    btnPlay.classList.toggle('paused', !isPlaying);
+    if (isPlaying) {
+      audio.play().catch((err) => {
+        console.warn('Audio play failed:', err);
+        alert('⚠️ Make sure your MP3 files are inside the "assets" folder next to index.html.');
+      });
+    } else {
+      audio.pause();
+    }
+  });
+
+  audio.addEventListener('ended', () => {
+    if (audio.loop) {
+      audio.play().catch(() => {});
+    }
+  });
+
+  songItems.forEach((li, idx) => {
+    li.addEventListener('click', () => {
+      songItems.forEach(l => l.classList.remove('active'));
+      li.classList.add('active');
+      nowPlaying.textContent = li.dataset.song;
+      currentSongIndex = idx;
+      loadSong(idx);
+      if (isPlaying) {
+        audio.play().catch(() => {});
+      }
+    });
+  });
+
+  /* ===== Mystery Gifts ===== */
+  const giftReveal = document.getElementById('giftReveal');
+  const giftTitle = document.getElementById('giftTitle');
+  const giftMsg = document.getElementById('giftMsg');
+  const giftClose = document.getElementById('giftClose');
+  const gifts = document.querySelectorAll('.gift');
+
+  gifts.forEach(g => {
+    g.addEventListener('click', () => {
+      g.classList.add('open');
+      giftMsg.textContent = g.dataset.msg;
+      giftReveal.classList.add('open');
+    });
+  });
+
+  giftClose.addEventListener('click', () => giftReveal.classList.remove('open'));
+  giftReveal.addEventListener('click', (e) => {
+    if (e.target === giftReveal) giftReveal.classList.remove('open');
+  });
+
+  /* ===== Next to Music ===== */
+  document.getElementById('goToMusic').addEventListener('click', () => {
+    showSection('sec-music');
+  });
+
+  /* ===== Random floating hearts ===== */
+  const fh = document.getElementById('floatingHearts');
+  function spawnFloatingHeart() {
+    const h = document.createElement('div');
+    h.textContent = ['🤍','💖','💗','💕'][Math.floor(Math.random()*4)];
+    h.style.position = 'absolute';
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.top = '110vh';
+    h.style.fontSize = (1 + Math.random() * 2) + 'rem';
+    h.style.opacity = 0.7;
+    h.style.pointerEvents = 'none';
+    h.style.transition = 'all 6s linear';
+    fh.appendChild(h);
+    requestAnimationFrame(() => {
+      h.style.top = '-10vh';
+      h.style.left = (parseFloat(h.style.left) + (Math.random()-0.5)*20) + 'vw';
+      h.style.opacity = '0';
+    });
+    setTimeout(() => h.remove(), 6200);
+  }
+  setInterval(spawnFloatingHeart, 900);
+
+  /* Movie placeholder interaction */
+  document.getElementById('moviePlaceholder').addEventListener('click', () => {
+    alert('🎬 Insert your own couple video here — replace the placeholder with a <video> tag!');
+  });
+</script>
+</body>
+</html>
